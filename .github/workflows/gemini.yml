@@ -1,0 +1,56 @@
+name: Gemini CLI - Agente de Desenvolvimento
+
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  gemini-agent:
+    if: |
+      (github.event.issue.author_association == 'OWNER' || github.event.comment.author_association == 'OWNER') &&
+      (contains(github.event.issue.body, '@gemini-cli') || contains(github.event.comment.body, '@gemini-cli'))
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositório a partir da branch develop
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+
+      - name: Configurar identidade Git do bot
+        run: |
+          git config user.name "gemini-bot[bot]"
+          git config user.email "gemini-bot[bot]@users.noreply.github.com"
+
+      - name: Executar Gemini CLI
+        id: gemini
+        uses: google-github-actions/run-gemini-cli@v0
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          gemini_model: "gemini-2.5-pro"
+          prompt: |
+            Você é o engenheiro de software sênior responsável pelo repositório `paycore-ledger`.
+            Leia obrigatoriamente o arquivo `AGENTS.md` na raiz antes de qualquer alteração.
+
+            Contexto da tarefa (Issue #${{ github.event.issue.number }} - ${{ github.event.issue.title }}):
+            ${{ github.event.issue.body }}
+
+            Último comentário (se houver):
+            ${{ github.event.comment.body }}
+
+            Regras de execução:
+            1. Crie e mude para uma nova branch a partir da `develop` (ex: `feat/issue-${{ github.event.issue.number }}`).
+            2. Implemente o que foi pedido seguindo estritamente o `AGENTS.md` e inclua testes automatizados.
+            3. Rode os testes localmente (ex: `mvn test` ou `npm test`) para garantir que nada quebrou antes de fazer commit.
+            4. Faça commit com mensagem semântica e dê `git push -u origin <nome-da-branch>`.
+            5. Use o comando `gh pr create --base develop --title "feat: ${{ github.event.issue.title }} (#${{ github.event.issue.number }})" --body "Resolve #${{ github.event.issue.number }}"` para abrir o Pull Request contra a branch `develop`.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
