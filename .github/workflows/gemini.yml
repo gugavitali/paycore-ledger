@@ -35,7 +35,7 @@ jobs:
         uses: google-github-actions/run-gemini-cli@v0
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          gemini_model: "gemini-3.1-pro-preview"
+          gemini_model: "gemini-2.5-flash"
           prompt: |
             Você é o engenheiro de software sênior responsável pelo repositório `paycore-ledger`.
             Leia obrigatoriamente o arquivo `AGENTS.md` na raiz antes de qualquer alteração.
