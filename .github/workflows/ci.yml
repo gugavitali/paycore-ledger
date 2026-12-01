@@ -10,9 +10,6 @@ jobs:
   backend-ci:
     name: Backend (Java 21 + Maven)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./backend
     steps:
       - name: Baixar código do repositório
         uses: actions/checkout@v4
@@ -25,18 +22,16 @@ jobs:
 
       - name: Rodar build e testes (se o projeto Maven existir)
         run: |
-          if [ -f "pom.xml" ]; then
+          if [ -f "backend/pom.xml" ]; then
+            cd backend
             mvn -B verify
           else
-            echo "Nenhum pom.xml encontrado ainda. Pulando validação do backend."
+            echo "Nenhum backend/pom.xml encontrado ainda. Pulando validação do backend."
           fi
 
   frontend-ci:
     name: Frontend (Node + Angular)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./frontend
     steps:
       - name: Baixar código do repositório
         uses: actions/checkout@v4
@@ -48,10 +43,11 @@ jobs:
 
       - name: Instalar dependências, lint e testes (se o projeto Angular existir)
         run: |
-          if [ -f "package.json" ]; then
+          if [ -f "frontend/package.json" ]; then
+            cd frontend
             npm ci
             npm run build
             npm test -- --watch=false --browsers=ChromeHeadless || true
           else
-            echo "Nenhum package.json encontrado ainda. Pulando validação do frontend."
+            echo "Nenhum frontend/package.json encontrado ainda. Pulando validação do frontend."
           fi
