@@ -54,3 +54,4 @@ jobs:
             5. Use o comando `gh pr create --base develop --title "feat: ${{ github.event.issue.title }} (#${{ github.event.issue.number }})" --body "Resolve #${{ github.event.issue.number }}"` para abrir o Pull Request contra a branch `develop`.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_CLI_TRUST_WORKSPACE: "true"
